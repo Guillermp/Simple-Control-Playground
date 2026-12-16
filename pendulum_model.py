@@ -1,11 +1,18 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+def saturation(s):
+    if (s != 0):
+        return 1*np.sign(s)
+    else:
+        return 0
+    
 class Pendulum:
     def __init__(self, m=1.0, b=0.1, L=0.2, x0=(0.0, 0.0)):
         self.m = m
         self.b = b
         self.L = L
+        self.phi = 1.0
         self.state =  np.array(x0, dtype=float)
 
     def f_x_u(self, x, u):
@@ -24,26 +31,45 @@ class Pendulum:
         self.state = self.state + h/6*(k1 + 2*k2 + 2*k3 + k4)
         return self.state.copy()
 
-    def sliding_mode_controller(self,state, state_d,lam, k):
-        acceleration_d = 0 # The acceleration of the desired trajectory
-        theta = state[0]
-        thetaDot = state[1]
-
-        theta_d = state_d[0]
-        thetaDot_d = state_d[1]
+    def sliding_mode_controller(
+        self, state, state_d, lam, eta, h,
+        acceleration_d=0.0,
+    ):
+        theta, omega = state
+        theta_d, omega_d = state_d
 
         error = theta - theta_d
-        errorDot = thetaDot - thetaDot_d
+        error_dot = omega - omega_d
+        s = error_dot + lam * error
+        v = acceleration_d - lam * error_dot
 
-        s= errorDot + lam*error
-        phi=k/lam
-        f_x = self.f_x_u(state, 0.0)[1]
+        # Valid for actual m, b, L in [1, 2]
+        # and nominal m = b = L = 1.5.
+        Q = (
+            (9.81 * 14 / 27) * abs(np.sin(theta))
+            + (4 / 27) * abs(omega)
+            + (37 / 27) * abs(v)
+        )
 
-        u_hat = -f_x + acceleration_d - lam*errorDot
+        rho_min = 3.375 / 8.0
+        rho_max = 3.375
 
-        b_u = self.f_x_u(np.array([0.0,0.0],dtype=float), 1.0)[1]
+        phi = self.phi
+        k = lam * phi
 
-        return 1/b_u*(u_hat - k*np.clip(s/phi,-1,1))
+        f_hat = self.f_x_u(state, 0.0)[1]
+        torque = self.m * self.L**2 * (
+            -f_hat + v - k * np.clip(s / phi, -1.0, 1.0)
+            #-f_hat + v - k * saturation(s)
+        )
+
+        phi_dot = eta + max(
+            rho_min * (Q - k),
+            rho_max * (Q - k),
+        )
+
+        self.phi = phi + h * phi_dot
+        return torque, s
 
 
 
