@@ -30,12 +30,3 @@ class Pendulum:
         self.state = self.state + h/6*(k1 + 2*k2 + 2*k3 + k4)
         return self.state.copy()
 
-
-# class SimulationEngine:
-#     def __init__(self, pendulum : Pendulum, N=1000, h = 0.01):
-#         self.pendulum = pendulum
-
-#     def simulate(self):
-#         for n in range(self.N):
-#             u = 0 # I should include the control law here
-#             self.pendulum.step(u,self.h)

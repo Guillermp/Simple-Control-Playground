@@ -51,4 +51,4 @@ class PendulumControllers:
         )
 
         self.phi = self.phi + h * phi_dot
-        return torque, s
+        return torque
