@@ -1,6 +1,12 @@
 import pendulum_model as model
 import numpy as np
 
+def saturation(s):
+    if (s != 0):
+        return 1*np.sign(s)
+    else:
+        return 0
+    
 class PendulumControllers:
     def __init__(self, pendulumModel : model.Pendulum):
             self.m = pendulumModel.m
@@ -41,8 +47,8 @@ class PendulumControllers:
 
         f_hat = self.f_x_u(state, 0.0)[1]
         torque = self.m * self.L**2 * (
-            -f_hat + v - k * np.clip(s / self.phi, -1.0, 1.0) #- self.intergral_s 
-            #-f_hat + v - k * saturation(s)
+            #-f_hat + v - k * np.clip(s / self.phi, -1.0, 1.0) #- self.intergral_s 
+            -f_hat + v - k * saturation(s)
         )
 
         phi_dot = eta + max(

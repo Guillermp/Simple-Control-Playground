@@ -66,7 +66,7 @@ def main():
         state_d, lam,
         fps=50,
         playback_speed=4,
-        gif_path=None,  # Set to "giffs/pendulum_simulation.gif" to save.
+        gif_path="giffs/pendulum_simulation.gif",  # Set to "giffs/pendulum_simulation.gif" to save.
     )
 
 

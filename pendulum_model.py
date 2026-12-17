@@ -1,11 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-
-def saturation(s):
-    if (s != 0):
-        return 1*np.sign(s)
-    else:
-        return 0
     
 class Pendulum:
     def __init__(self, m=1.0, b=0.1, L=0.2, x0=(0.0, 0.0)):
