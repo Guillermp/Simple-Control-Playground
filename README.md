@@ -53,7 +53,7 @@ The gain calculation accounts for uncertainty in both the model parameters and t
 
 #### Sign-based correction
 
-The correction $-k\,\operatorname{sign}(s)$ uses a gain chosen to overcome the bounded uncertainty and disturbance, with a positive reaching margin.
+The correction $-k\,\text{sign}(s)$ uses a gain chosen to overcome the bounded uncertainty and disturbance, with a positive reaching margin.
 
 <img src="giffs/pendulum_simulation_smc.gif" alt="Pendulum controlled using sign-based sliding mode control" width="600"/>
 
@@ -61,7 +61,7 @@ The correction $-k\,\operatorname{sign}(s)$ uses a gain chosen to overcome the b
 
 #### Saturation-based correction
 
-The correction $-k\,\operatorname{sat}(s/\phi)$ introduces a boundary layer around the sliding surface. Its time-varying thickness and gain are designed to maintain containment while fixing the nominal proportional gain inside the layer:
+The correction $-k\,\text{sat}(s/\phi)$ introduces a boundary layer around the sliding surface. Its time-varying thickness and gain are designed to maintain containment while fixing the nominal proportional gain inside the layer:
 
 $$
 \frac{k(t)}{\phi(t)}=\lambda.
