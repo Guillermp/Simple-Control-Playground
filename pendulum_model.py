@@ -12,7 +12,6 @@ class Pendulum:
         self.m = m
         self.b = b
         self.L = L
-        self.phi = 1.0
         self.state =  np.array(x0, dtype=float)
 
     def f_x_u(self, x, u):
@@ -31,53 +30,12 @@ class Pendulum:
         self.state = self.state + h/6*(k1 + 2*k2 + 2*k3 + k4)
         return self.state.copy()
 
-    def sliding_mode_controller(
-        self, state, state_d, lam, eta, h,
-        acceleration_d=0.0,
-    ):
-        theta, omega = state
-        theta_d, omega_d = state_d
 
-        error = theta - theta_d
-        error_dot = omega - omega_d
-        s = error_dot + lam * error
-        v = acceleration_d - lam * error_dot
+# class SimulationEngine:
+#     def __init__(self, pendulum : Pendulum, N=1000, h = 0.01):
+#         self.pendulum = pendulum
 
-        # Valid for actual m, b, L in [1, 2]
-        # and nominal m = b = L = 1.5.
-        Q = (
-            (9.81 * 14 / 27) * abs(np.sin(theta))
-            + (4 / 27) * abs(omega)
-            + (37 / 27) * abs(v)
-        )
-
-        rho_min = 3.375 / 8.0
-        rho_max = 3.375
-
-        phi = self.phi
-        k = lam * phi
-
-        f_hat = self.f_x_u(state, 0.0)[1]
-        torque = self.m * self.L**2 * (
-            -f_hat + v - k * np.clip(s / phi, -1.0, 1.0)
-            #-f_hat + v - k * saturation(s)
-        )
-
-        phi_dot = eta + max(
-            rho_min * (Q - k),
-            rho_max * (Q - k),
-        )
-
-        self.phi = phi + h * phi_dot
-        return torque, s
-
-
-
-class SimulationEngine:
-    def __init__(self, pendulum : Pendulum, N=1000, h = 0.01):
-        self.pendulum = pendulum
-
-    def simulate(self):
-        for n in range(self.N):
-            u = 0 # I should include the control law here
-            self.pendulum.step(u,self.h)
+#     def simulate(self):
+#         for n in range(self.N):
+#             u = 0 # I should include the control law here
+#             self.pendulum.step(u,self.h)

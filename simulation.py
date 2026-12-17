@@ -6,6 +6,7 @@ from pathlib import Path
 from matplotlib.animation import PillowWriter
 
 import pendulum_model as model
+import Controllers as controller
 
 # ------------------------------------------------------------------
 # Simulation settings
@@ -23,6 +24,8 @@ model_plant = model.Pendulum(
     b=1.5,
     L=1.5,
 )
+
+ctrler = controller.PendulumControllers(model_plant)
 
 lam = 5.0
 eta = 1.0
@@ -48,24 +51,28 @@ L_all = np.empty(n_steps + 1)
 u_all = np.empty(n_steps)
 
 states_all[0] = plant.state.copy()
-phi_all[0] = float(model_plant.phi)
+phi_all[0] = float(ctrler.phi)
 L_all[0] = plant.L
+
+frequency_d = 5
 
 for j in range(n_steps):
     # Increase the simulated length from 1 to 2 over the run.
     # Remove this line to keep the length constant.
-    plant.L = 1.0 + (j + 1) / n_steps
+    # plant.L = 1.0 + (j + 1) / n_steps
 
     # Assumes the controller advances model_plant.phi by h.
-    u, _ = model_plant.sliding_mode_controller(
+    u, _ = ctrler.sliding_mode_controller(
         plant.state, state_d, lam, eta, h
     )
 
+    disturbance = 10.0 if t_all[j] >= 5 else 0.0
+
     u_all[j] = float(u)
-    plant.step(u, h=h)
+    plant.step(u + disturbance, h=h)
 
     states_all[j + 1] = plant.state.copy()
-    phi_all[j + 1] = float(model_plant.phi)
+    phi_all[j + 1] = float(ctrler.phi)
     L_all[j + 1] = plant.L
 
 if not all(
@@ -448,14 +455,14 @@ gif_path = output_dir / "pendulum_simulation.gif"
 # Match the animation's playback timing.
 gif_fps = 1.0 / frame_dt
 
-print(f"Saving GIF to {gif_path.resolve()}...")
+# print(f"Saving GIF to {gif_path.resolve()}...")
 
-ani.save(
-    str(gif_path),
-    writer=PillowWriter(fps=gif_fps),
-    dpi=80,
-)
+# ani.save(
+#     str(gif_path),
+#     writer=PillowWriter(fps=gif_fps),
+#     dpi=80,
+# )
 
-print("GIF saved!")
+#print("GIF saved!")
 
 plt.show()
